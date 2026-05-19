@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sadiq Al-Iman | Smart Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-bg: #f4f7fe;
+            --accent-gradient: linear-gradient(135deg, #4361ee, #7209b7);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #2b3674;
+            --success: #05cd99;
+            --danger: #ee5d50;
+            --shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--primary-bg);
+            margin: 0;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* حاوية الصفحة */
+        .dashboard-wrapper {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* الهيدر المتطور */
+        .header-glass {
+            background: var(--accent-gradient);
+            border-radius: 24px;
+            padding: 40px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-glass h1 { margin: 0; font-size: 2.2rem; font-weight: 700; }
+        .header-glass p { opacity: 0.9; font-weight: 300; margin-top: 10px; font-size: 1.1rem; }
+
+        /* التصميم الرئيسي (Grid) */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        /* البطاقات الاحترافية */
+        .card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid white;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #4361ee;
+        }
+
+        /* تنسيق المدخلات */
+        .form-group { position: relative; margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; font-size: 0.95rem; font-weight: 500; }
+
+        .input-style {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e5f2;
+            border-radius: 16px;
+            background: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-sizing: border-box;
+            color: var(--text-main);
+        }
+
+        .input-style:focus {
+            border-color: #4361ee;
+            outline: none;
+            box-shadow: 0 0 15px rgba(67, 97, 238, 0.15);
+        }
+
+        /* قائمة البحث */
+        .suggestions-box {
+            position: absolute;
+            top: 100%; left: 0; right: 0;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+
+        .suggestions-box div {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f4f7fe;
+            transition: 0.2s;
+        }
+
+        .suggestions-box div:hover { background: #f4f7fe; color: #4361ee; font-weight: bold; }
+
+        /* منطقة الحساب الذكي */
+        .smart-panel {
+            background: #f4f7fe;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #d1d9e8;
+        }
+
+        .data-row span { color: #707eae; font-size: 0.9rem; }
+        .data-row strong { color: var(--text-main); }
+
+        .net-value-box {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            border: 2px solid var(--success);
+        }
+
+        .net-value-box h4 { margin: 0; color: var(--success); font-size: 0.9rem; }
+        .net-value-box div { font-size: 1.8rem; font-weight: 700; margin-top: 5px; color: var(--text-main); }
+
+        /* الأزرار */
+        .btn-action {
+            width: 100%;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn-action:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* الجدول المتطور */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; padding: 15px; color: #a3aed0; font-size: 0.85rem; border-bottom: 1px solid #e9edf7; }
+        td { padding: 15px; border-bottom: 1px solid #f4f7fe; font-size: 0.95rem; }
+        .badge-price { background: #e6faf5; color: var(--success); padding: 6px 12px; border-radius: 10px; font-weight: bold; }
+
+        /* التنبيه (Toast) */
+        .toast {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+            background: var(--success); color: white; padding: 15px 35px;
+            border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 2000; display: none; font-weight: bold;
+        }
+
+        /* رسالة الخطأ */
+        .no-data-msg { color: var(--danger); text-align: center; display: none; padding: 10px; }
+
+
+
+/* تصميم نافذة التنبيه الجذابة */
+.custom-modal {
+    display: none; 
+    position: fixed; 
+    z-index: 9999; 
+    left: 0; top: 0; width: 100%; height: 100%; 
+    background-color: rgba(0,0,0,0.5); 
+}
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 25px;
+    border-radius: 15px;
+    width: 350px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    animation: slideDown 0.3s ease-out;
+}
+.modal-icon { font-size: 50px; color: #f39c12; margin-bottom: 15px; }
+.modal-btn {
+    background-color: #6c5ce7;
+    color: white; border: none;
+    padding: 10px 30px; border-radius: 8px;
+    cursor: pointer; font-weight: bold; margin-top: 20px;
+}
+@keyframes slideDown {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+
+
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast"><i class="fas fa-check-double"></i> تمت العملية بنجاح</div>
+
+<div class="dashboard-wrapper">
+    <div class="header-glass">
+        <h1>شركة صادق الإيمان</h1>
+        <p><i class="fas fa-chart-line"></i> نظام إدارة صرف مستحقات العملاء</p>
+    </div>
+
+    <div class="main-layout">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-calculator"></i> معالج العمليات الجديد</div>
+            
+            <div class="form-group">
+                <label>اسم العميل  </label>
+                <input type="text" id="customerSearch" class="input-style" placeholder="ابحث عن الاسم..." autocomplete="off">
+                <div id="suggestions" class="suggestions-box"></div>
+            </div>
+
+            <div id="smartCalc" class="smart-panel">
+                <div id="calcLoading" style="text-align:center;"><i class="fas fa-circle-notch fa-spin"></i> جاري تحليل البيانات...</div>
+                <div id="noDataMsg" class="no-data-msg">⚠️ لا توجد رواتب مسجلة مؤخراً من قبل ابو مؤمل لهذا الاسم</div>
+                
+                <div id="calcData" style="display:none;">
+                    <div class="data-row"><span>إجمالي الرواتب النازلة خلال  (10 أيام)</span> <strong id="resTotal">0</strong></div>
+                    <div class="data-row" style="color: var(--danger);"><span>عمولة منفذ</span> <strong id="resTax">0</strong></div>
+                    <div class="data-row" style="color: var(--danger);"><span>الاستقطاع الشهري </span> <strong id="resMonthly">0</strong></div>
+                    
+                    <div class="net-value-box">
+                        <h4>الصافي المتبقي للصرف</h4>
+                        <div id="resFinal">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 30px;">
+                <label>المبلغ الفعلي للصرف</label>
+                <div style="position: relative;">
+                    <input type="text" id="salaryAmount" class="input-style" placeholder="0.00" oninput="formatInputCurrency(this)">
+                    <i class="fas fa-money-check-dollar" style="position: absolute; left: 15px; top: 18px; color: #a3aed0;"></i>
+                </div>
+            </div>
+
+            <button class="btn-action" onclick="saveTransaction()">
+                <i class="fas fa-paper-plane"></i> تنفيذ العملية  
+            </button>
+            <div id="mainLoading" style="display:none; text-align:center; margin-top:15px; color: #4361ee;">
+                <i class="fas fa-sync fa-spin"></i> قيد التنفيذ...
+            </div>
+        </div>
+<div id="printContainer" style="display:none; text-align:center; margin-top: 15px;">
+    <button id="printReceiptBtn" onclick="printReceipt()" style="background: linear-gradient(45deg, #00b894, #00cec9); color: white; padding: 12px 25px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; box-shadow: 0 4px 15px rgba(0, 206, 201, 0.3);">
+        🖨️ طباعة وصل الصرف للعميل
+    </button>
+</div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-history"></i> السجل اللحظي (محدث تلقائياً)</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>العميل</th>
+                            <th>قيمت الراتب في الشريط</th>
+                            <th>التوقيت والتاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+<div id="myModal" class="custom-modal">
+    <div class="modal-content">
+        <div class="modal-icon">⚠️</div>
+        <h3 id="modalTitle" style="margin:0; color:#2d3436;">تنبيه!</h3>
+        <p id="modalMsg" style="color:#636e72; margin-top:10px; line-height:1.5;"></p>
+        <button class="modal-btn" onclick="closeModal()">حسناً، فهمت</button>
+    </div>
+</div>
+
+
+
+
+
+
+<script>
+    // --- إعدادات الحماية والدخول ---
+    const loginTime = localStorage.getItem('loginTime');
+    const fiveHoursInMs = 5 * 60 * 60 * 1000;
+
+    if (!localStorage.getItem('userphone') || (!loginTime || (new Date().getTime() - loginTime > fiveHoursInMs))) {
+        localStorage.clear();
+        window.location.href = "index.html";
+    } else {
+        const timeLeft = fiveHoursInMs - (new Date().getTime() - loginTime);
+        setTimeout(() => {
+            alert("انتهت جلسة العمل الخاصة بك. سيتم تحويلك لصفحة الدخول.");
+            localStorage.clear();
+            window.location.href = "index.html";
+        }, timeLeft);
+    }
+
+
+// التحقق من حالة الدخول عند فتح الصفحة
+   if (!localStorage.getItem('userphone')) {
+        window.location.href = "index.html"; 
+    }
+
+        // يقوم بالتحقق إذا كان هناك هاتف محفوظ في الـ LocalStorage
+    // إذا لم يجد شيئاً، فإنه يعيد المستخدم لصفحة تسجيل الدخول
+    
+   // ننتظر تحميل الصفحة بالكامل
+    window.onload = function() {
+        const savedPhone = localStorage.getItem('userphone');
+        
+        // إذا لم توجد بيانات، نطرده. إذا وجدت، نترك الصفحة تعمل.
+        if (!savedPhone) {
+            console.log("لا توجد بيانات، جاري الإعادة لصفحة الدخول...");
+            window.location.href = "index.html";
+        } else {
+            console.log("تم التحقق من الدخول بنجاح للمستخدم: " + savedPhone);
+        }
+    };
+
+
+
+
+
+
+
+
+    // --- المتغيرات الأساسية ---
+    // ⚠️ ضع رابط النشر الخاص بك هنا
+    const API_URL = 'https://script.google.com/macros/s/AKfycbywXVJMSKg8_K4SUTTui2h_OSewgnyA8dH8bvznkSxeEYjsnPBuSNxUa36YAYibGD07/exec';
+    
+    let allClients = [];
+    let currentPrintData = null;
+
+    const searchInput = document.getElementById('customerSearch');
+    const suggBox = document.getElementById('suggestions');
+    const submitBtn = document.querySelector('button[onclick="saveTransaction()"]');
+
+    // --- تعطيل الأزرار حتى يتم تحميل الأسماء (الطلب رقم 4) ---
+    searchInput.disabled = true;
+    searchInput.placeholder = "⏳ جاري تحميل بيانات العملاء...";
+    submitBtn.disabled = true;
+
+    // --- تحميل البيانات عند فتح الصفحة ---
+    window.onload = async () => {
+        try {
+            // جلب الأسماء
+            const res = await fetch(`${API_URL}?action=getNames`);
+            allClients = await res.json();
+            
+            // تفعيل الأزرار بعد التحميل
+            searchInput.disabled = false;
+            searchInput.placeholder = "ابحث عن الاسم...";
+            submitBtn.disabled = false;
+            
+            // تحميل السجل اللحظي
+            loadHistory();
+        } catch (e) { 
+            console.error("خطأ في جلب الأسماء", e);
+            searchInput.placeholder = "⚠️ حدث خطأ في التحميل. أعد تحميل الصفحة.";
+        }
+    };
+
+    // --- نظام البحث والاقتراحات (الطلب رقم 1) ---
+    searchInput.oninput = () => {
+        const val = searchInput.value.trim();
+        suggBox.innerHTML = '';
+        if (val === '') { suggBox.style.display = 'none'; return; }
+        
+        const filtered = allClients.filter(c => c.name.includes(val));
+        filtered.forEach(client => {
+            const div = document.createElement('div');
+            div.innerText = client.name;
+            div.onclick = () => selectCustomer(client);
+            suggBox.appendChild(div);
+        });
+        suggBox.style.display = filtered.length > 0 ? 'block' : 'none';
+    };
+
+    // --- اختيار العميل وحساب الرصيد (الطلب رقم 2) ---
+    async function selectCustomer(client) {
+        searchInput.value = client.name;
+        suggBox.style.display = 'none';
+        
+        const calcBox = document.getElementById('smartCalc');
+        const calcData = document.getElementById('calcData');
+        const loading = document.getElementById('calcLoading');
+        const noData = document.getElementById('noDataMsg');
+        const salaryInput = document.getElementById('salaryAmount');
+
+        // تصفير الواجهة
+        document.getElementById('resTotal').innerText = '';
+        document.getElementById('resTax').innerText = '';
+        document.getElementById('resMonthly').innerText = '';
+        document.getElementById('resFinal').innerText = '';
+        salaryInput.value = '';
+
+        calcBox.style.display = 'block';
+        loading.style.display = 'block';
+        calcData.style.display = 'none';
+        noData.style.display = 'none';
+
+        try {
+            const response = await fetch(`${API_URL}?action=calculateNet&name=${encodeURIComponent(client.name)}`);
+            const data = await response.json();
+            loading.style.display = 'none';
+
+            if (data.status === "success") {
+                calcData.style.display = 'block';
+                document.getElementById('resTotal').innerText = data.totalRaw.toLocaleString() + " د.ع";
+                document.getElementById('resTax').innerText = data.tax.toLocaleString() + " د.ع";
+                document.getElementById('resMonthly').innerText = data.monthlyDeduction.toLocaleString() + " د.ع";
+                document.getElementById('resFinal').innerText = data.finalNet.toLocaleString() + " د.ع";
+                salaryInput.value = data.finalNet.toLocaleString('en-US');
+                 // تجهيز البيانات مؤقتاً للطباعة في حال تم الحفظ
+                currentPrintData = {
+                    name: client.name,
+                    paid: data.finalNet.toLocaleString() + " د.ع",
+                    deduction: data.monthlyDeduction.toLocaleString() + " د.ع",
+                    tax: data.tax.toLocaleString() + " د.ع"
+                };
+            } else if (data.status === "already_paid") {
+                // العميل لا يمتلك مبلغ جديد
+                calcBox.style.display = 'none';
+                alert(data.message); 
+                searchInput.value = '';
+            }
+        } catch (error) {
+            loading.style.display = 'none';
+            calcBox.style.display = 'none';
+            alert("⚠️ فشل في الاتصال بالسيرفر.");
+        }
+    }
+
+    // --- تنفيذ وحفظ العملية ---
+    async function saveTransaction() {
+        const name = document.getElementById('customerSearch').value;
+        const amountWithCommas = document.getElementById('salaryAmount').value;
+        const amount = Math.round(Number(amountWithCommas.replace(/,/g, ''))) || 0;
+        
+        const toast = document.getElementById('toast');
+        const printContainer = document.getElementById('printContainer');
+
+        if (!name || !amount) { alert("يرجى اختيار عميل ومبلغ صحيح"); return; }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "⏳ جاري الحفظ...";
+        submitBtn.style.opacity = "0.5";
+    submitBtn.style.cursor = "not-allowed";
+        document.getElementById('mainLoading').style.display = 'block';
+
+        try {
+             // 2. استخراج الأرقام من الواجهة وتحويلها فوراً لأرقام صحيحة (Math.round)
+        // هذا يمنع ظهور النقاط مثل .978600 التي ظهرت في صورك
+            const taxRaw = document.getElementById('resTax').innerText.replace(/[^0-9.-]+/g,"");
+            const finalNetRaw = document.getElementById('resFinal').innerText.replace(/[^0-9.-]+/g,"");
+            
+            const tax = Math.round(Number(taxRaw)) || 0;
+            const finalNet = Math.round(Number(finalNetRaw)) || 0;
+
+            const res = await fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "updateSalary",
+                    customerName: name,
+                    salaryValue: amount,
+                    deduction: tax,
+                    remaining: finalNet
+                })
+            });
+            
+            const result = await res.text();
+            
+            if (result === "Success") {
+                toast.style.display = 'block';
+                printContainer.style.display = 'block'; // إظهار زر الطباعة
+
+                setTimeout(() => { toast.style.display = 'none'; }, 5000);
+
+                // تفريغ الحقول
+                document.getElementById('customerSearch').value = '';
+                document.getElementById('salaryAmount').value = '';
+                document.getElementById('smartCalc').style.display = 'none';
+                
+                loadHistory(); // تحديث السجل
+            }
+        } catch (e) { 
+        alert("حدث خطأ أثناء الحفظ"); 
+    } finally {
+        document.getElementById('mainLoading').style.display = 'none';
+        submitBtn.disabled = false;
+        submitBtn.innerText = "🚀 تنفيذ العملية";
+          submitBtn.style.opacity = "1";
+        submitBtn.style.cursor = "pointer";
+    }
+    }
+
+    // --- جلب السجل اللحظي (الطلب رقم 3) ---
+    async function loadHistory() {
+        try {
+            const response = await fetch(`${API_URL}?action=getHistory`);
+            const history = await response.json();
+            const body = document.getElementById('historyBody');
+            body.innerHTML = '';
+            
+            history.forEach(row => {
+                const tr = document.createElement('tr');
+                const dateFormatted = new Date(row.date).toLocaleString('ar-EG', {
+                    hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+                });
+                tr.innerHTML = `
+                    <td><strong>${row.name}</strong></td>
+                    <td><span class="badge-price">${Number(row.salary).toLocaleString()} د.ع</span></td>
+                    <td style="color: #707eae;">${dateFormatted}</td>
+                `;
+                body.appendChild(tr);
+            });
+        } catch (error) { console.error("خطأ أثناء تحميل السجل:", error); }
+    }
+
+    // --- تنسيق الأرقام أثناء الكتابة ---
+    function formatInputCurrency(input) {
+        let value = input.value.replace(/,/g, '');
+        if(!isNaN(value) && value !== "") {
+            input.value = Number(value).toLocaleString('en-US');
+        }
+    }
+
+    // --- الطباعة ---
+    function printReceipt() {
+        if (!currentPrintData) {
+            alert("لا توجد بيانات عملية حالية لطباعتها!");
+            return;
+        }
+
+        const printWindow = window.open('', '_blank', 'width=600,height=600');
+        const receiptHtml = `
+            <html>
+            <head>
+                <title>وصل صرف راتب</title>
+                <style>
+                    body { font-family: 'Arial', sans-serif; direction: rtl; text-align: center; padding: 20px; color: #333; }
+                    .receipt-box { border: 2px dashed #000; padding: 20px; max-width: 400px; margin: 0 auto; }
+                    h2 { margin-bottom: 5px; color: #1a1a1a; }
+                    p { margin: 10px 0; font-size: 16px; border-bottom: 1px dashed #ddd; padding-bottom: 5px; }
+                    @media print { button { display: none; } }
+                </style>
+            </head>
+            <body>
+                <div class="receipt-box">
+                    <h2>وصل استلام مستحقات</h2>
+                    <hr>
+                    <p><strong>اسم العميل:</strong> ${currentPrintData.name}</p>
+                    <p><strong>المبلغ الباقي للعميل :</strong> ${currentPrintData.paid}</p>
+                    <p><strong>مبلغ الاستقطاع الشهري:</strong> ${currentPrintData.deduction}</p>
+                    <p><strong>عمولة المنفذ:</strong> ${currentPrintData.tax}</p>
+                    <p><strong>التاريخ والوقت:</strong> ${new Date().toLocaleString('ar-EG')}</p>
+                    <br>
+                    <button onclick="window.print();window.close();" style="padding: 10px 20px; background: #4361ee; color: white; border: none; border-radius:8px; cursor: pointer; font-size: 16px;">اضغط للطباعة</button>
+                </div>
+            </body>
+            </html>
+        `;
+        printWindow.document.write(receiptHtml);
+        printWindow.document.close();
+    }
+
+    // تحديث السجل اللحظي كل 15 ثانية
+    setInterval(loadHistory, 15000);
+</script>
+</body>
+</html>
